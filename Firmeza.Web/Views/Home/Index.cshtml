@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>
+
+
+
+<ul class="items-center, flex">
+    <p> veamos cuantas veces se repite el producto </p>
+@for(int i = 0; i <15; i++)
+{
+        <li class ="container-sm" >
+            valor numero @i
+        </li>
+    <p class ="flex"> esto es un mensaje para testear</p>
+}
+</ul>
