@@ -4,22 +4,24 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Firmeza.Web.Data;
 
-    /**
-     * Procesa los datos (credenciales) para acceder a la base de datos, osea
-     * el servidor de clever cloude
-     *
-     * Se utiliza el constructor primario (osea el constructor integrado dentro de la clase principal)
-     * solo para tener mayor estetica y organización
-     */
+/**
+ * Procesa los datos (credenciales) para acceder a la base de datos, osea
+ * el servidor de clever cloude
+ *
+ * Se utiliza el constructor primario (osea el constructor integrado dentro de la clase principal)
+ * solo para tener mayor estetica y organización
+ */
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
 {
     /*
-     * 
+     *
      * public TYPE Type { get; set; }
      */
 
     public DbSet<Product> Products { get; set; }
+
     public DbSet<Client> Clients { get; set; }
-    
-    
+    // public DbSet<Order> Orders { get; set; }
+    // public DbSet<OrderInfo> OrdersInfo { get; set; }
+    //
 }
