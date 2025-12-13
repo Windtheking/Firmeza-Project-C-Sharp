@@ -20,3 +20,14 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+
+.container{
+    display: flex;
+    flex-direction: row;
+}
+
+.pb-3{
+    margin: 1vh;
+    width: 90%;
+}
