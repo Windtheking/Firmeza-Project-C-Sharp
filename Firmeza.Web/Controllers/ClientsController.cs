@@ -54,8 +54,14 @@ namespace Firmeza.Web.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,LastName,Email,Age")] Client client)
+        public async Task<IActionResult> Create(Client client)
         {
+            if (!ModelState.IsValid)
+            {
+                // Retorna la vista con los errores de validación
+                return View(client);
+            }
+            
             if (ModelState.IsValid)
             {
                 client.Id = Guid.NewGuid();

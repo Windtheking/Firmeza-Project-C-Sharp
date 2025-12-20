@@ -1,4 +1,4 @@
-@model IEnumerable<Firmeza.Web.Models.Product>
+@model Firmeza.Web.Models.PagedResult<Firmeza.Web.Models.Product>
 
 @{
     ViewData["Title"] = "Index";
@@ -7,42 +7,132 @@
 
 <h1>Index</h1>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
+<div class="row mb-3">
+    <div class="col-md-8">
+        <form asp-action="Index" method="get" class="d-flex gap-2">
+            <input type="text" 
+                   name="searchTerm" 
+                   class="form-control" 
+                   placeholder="Search by name or description..." 
+                   value="@Model.SearchTerm"
+                   aria-label="Search products" />
+            
+            <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
+                <i class="bi bi-search"></i> Search
+            </button>
+            
+            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+            {
+                <a asp-action="Index" class="btn btn-secondary" style="white-space: nowrap;">
+                    <i class="bi bi-x-circle"></i> Clear
+                </a>
+            }
+        </form>
+    </div>
+    <div class="col-md-4 text-end">
+        <a asp-action="Create" class="btn btn-success">Create New</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+{
+    <div class="alert alert-info">
+        <strong>Search results for:</strong> "@Model.SearchTerm" 
+        - Found @Model.TotalCount product(s)
+    </div>
+}
+
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Description)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.UnitCost)
-            </th>
+            <th>@Html.DisplayNameFor(model => model.Items.First().Name)</th>
+            <th>@Html.DisplayNameFor(model => model.Items.First().Description)</th>
+            <th>@Html.DisplayNameFor(model => model.Items.First().UnitCost)</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Description)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.UnitCost)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
+        @if (Model.Items.Any())
+        {
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Description)</td>
+                    <td>@Html.DisplayFor(modelItem => item.UnitCost)</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                        <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="4" class="text-center text-muted">
+                    @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                    {
+                        <p class="mb-0">No products found matching "@Model.SearchTerm"</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0">No products available</p>
+                    }
+                </td>
+            </tr>
+        }
     </tbody>
 </table>
+
+<!-- Pagination Controls -->
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Product pagination">
+        <ul class="pagination">
+            <!-- Previous Button -->
+            <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                <a class="page-link" 
+                   asp-action="Index" 
+                   asp-route-page="@(Model.CurrentPage - 1)"
+                   asp-route-searchTerm="@Model.SearchTerm">
+                    Previous
+                </a>
+            </li>
+
+            <!-- Page Numbers -->
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link" 
+                       asp-action="Index" 
+                       asp-route-page="@i"
+                       asp-route-searchTerm="@Model.SearchTerm">
+                        @i
+                    </a>
+                </li>
+            }
+
+            <!-- Next Button -->
+            <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                <a class="page-link" 
+                   asp-action="Index" 
+                   asp-route-page="@(Model.CurrentPage + 1)"
+                   asp-route-searchTerm="@Model.SearchTerm">
+                    Next
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Pagination Info -->
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <p class="text-muted mb-0">
+            Showing @Model.Items.Count of @Model.TotalCount products
+        </p>
+        <p class="text-muted mb-0">
+            Page @Model.CurrentPage of @Model.TotalPages
+        </p>
+    </div>
+}

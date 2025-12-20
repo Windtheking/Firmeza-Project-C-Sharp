@@ -2,6 +2,7 @@
 using Firmeza.Web.Data;
 using Firmeza.Web.Repository;
 using Firmeza.Web.Service;
+using Firmeza.Web.Service.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

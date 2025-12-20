@@ -41,13 +41,37 @@ public class ProductRepository : IProductRepository
     public async Task<bool> ExistsAsync(Guid id)
         => await _context.Products.AnyAsync(p => p.Id == id);
 
-    public async Task<List<Product>> GetPagedAsync(int skip, int take)
+    public async Task<List<Product>> GetPagedAsync(int skip, int take, string? searchTerm = null)
     {
-        return await _context.Products
-            .OrderBy(p => p.Name) // 🔷 ESPACIO GENÉRICO
+        var query = _context.Products.AsQueryable();
+
+        // Apply search filter if searchTerm is provided
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(p => 
+                p.Name.Contains(searchTerm) || 
+                p.Description.Contains(searchTerm));
+        }
+
+        return await query
+            .OrderBy(p => p.Name)
             .Skip(skip)
             .Take(take)
             .ToListAsync();
     }
 
+    public async Task<int> GetTotalCountAsync(string? searchTerm = null)
+    {
+        var query = _context.Products.AsQueryable();
+
+        // Apply search filter if searchTerm is provided
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(p => 
+                p.Name.Contains(searchTerm) || 
+                p.Description.Contains(searchTerm));
+        }
+
+        return await query.CountAsync();
+    }
 }

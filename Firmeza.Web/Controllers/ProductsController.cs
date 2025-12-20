@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Firmeza.Web.Data;
 using Firmeza.Web.Models;
-using Firmeza.Web.Service;
+using Firmeza.Web.Service.Interfaces;
 
 namespace Firmeza.Web.Controllers
 {
@@ -20,13 +20,19 @@ namespace Firmeza.Web.Controllers
             _service = service;
         }
 
-        // public async Task<IActionResult> Index()
-        // {rrrrrrrrrr
-        //     var products = await _service.GetAllAsync();
-        //     return View(products);
-        // }
-        
-        
+        public async Task<IActionResult> Index(int page = 1, string? searchTerm = null)
+        {
+            var pagedResult = await _service.GetPagedAsync(page, searchTerm);
+            return View(pagedResult);
+        }
+
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Product product)
         {
             if (!ModelState.IsValid)
@@ -35,12 +41,5 @@ namespace Firmeza.Web.Controllers
             await _service.CreateAsync(product);
             return RedirectToAction(nameof(Index));
         }
-        
-        public async Task<IActionResult> Index(int page = 1)
-        {
-            var products = await _service.GetPagedAsync(page);
-            return View(products);
-        }
-
     }
-}
+};

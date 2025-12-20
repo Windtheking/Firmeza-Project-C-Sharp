@@ -1,3 +1,4 @@
+
 using Firmeza.Web.Models;
 
 namespace Firmeza.Web.Service;
@@ -10,6 +11,6 @@ public interface IProductRepository
     Task UpdateAsync(Product product);
     Task DeleteAsync(Product product);
     Task<bool> ExistsAsync(Guid id);
-    Task<List<Product>> GetPagedAsync(int skip, int take);
-
+    Task<List<Product>> GetPagedAsync(int skip, int take, string? searchTerm = null); // UPDATED
+    Task<int> GetTotalCountAsync(string? searchTerm = null); // UPDATED
 }
